@@ -13,3 +13,8 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
+      - name: Create directories
+        run: |
+          mkdir -p app/src/main/java/com/orderfilter/am
+          mkdir -p app/src/main/res/layout
+          mkdir -p app/src/main/res/values
