@@ -13,52 +13,75 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
-      - name: Create directories
+
+      - name: Build Project
         run: |
           mkdir -p app/src/main/java/com/orderfilter/am
           mkdir -p app/src/main/res/layout
           mkdir -p app/src/main/res/values
-                    cat << 'EOF' > settings.gradle
+
+          cat << 'EOF' > settings.gradle
           rootProject.name = "OrderFilterAM"
           include ':app'
           EOF
+
           cat << 'EOF' > build.gradle
           buildscript {
-            repositories { google(); mavenCentral() }
-            dependencies { classpath 'com.android.tools.build:gradle:8.2.2' }
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+              dependencies {
+                  classpath 'com.android.tools.build:gradle:8.2.2'
+              }
           }
-          allprojects { repositories { google(); mavenCentral() } }
+          allprojects {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
           EOF
+
           cat << 'EOF' > app/build.gradle
           apply plugin: 'com.android.application'
           android {
-            namespace "com.orderfilter.am"
-            compileSdk 34
-            defaultConfig {
-              applicationId "com.orderfilter.am"
-              minSdk 24
-              targetSdk 34
-              versionCode 1
-              versionName "1.0"
-            }
+              namespace "com.orderfilter.am"
+              compileSdk 34
+              defaultConfig {
+                  applicationId "com.orderfilter.am"
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName "1.0"
+              }
           }
           dependencies {
-            implementation 'androidx.appcompat:appcompat:1.6.1'
+              implementation 'androidx.appcompat:appcompat:1.6.1'
           }
           EOF
+
           cat << 'EOF' > app/src/main/AndroidManifest.xml
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-            <uses-permission android:name="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" />
-            <application android:label="Order Filter AM" android:theme="@style/Theme.AppCompat.Light.DarkActionBar">
-              <activity android:name=".MainActivity" android:exported="true">
-                <intent-filter>
-                  <action android:name="android.intent.action.MAIN" />
-                  <category android:name="android.intent.category.LAUNCHER" />
-                </intent-filter>
-              </activity>
-            </application>
+              <uses-permission android:name="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" />
+              <application android:label="Order Filter AM" android:theme="@style/Theme.AppCompat.Light.DarkActionBar">
+                  <activity android:name=".MainActivity" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+                  <service android:name=".OrderNotificationListener"
+                           android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+                           android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.service.notification.NotificationListenerService" />
+                      </intent-filter>
+                  </service>
+              </application>
           </manifest>
           EOF
+
           cat << 'EOF' > app/src/main/java/com/orderfilter/am/MainActivity.java
           package com.orderfilter.am;
 
@@ -92,11 +115,11 @@ jobs:
               }
           }
           EOF
+
           cat << 'EOF' > app/src/main/java/com/orderfilter/am/OrderNotificationListener.java
           package com.orderfilter.am;
 
           import android.app.Notification;
-          import android.os.Bundle;
           import android.service.notification.NotificationListenerService;
           import android.service.notification.StatusBarNotification;
           import android.speech.tts.TextToSpeech;
@@ -155,4 +178,5 @@ jobs:
               }
           }
           EOF
-          gradle assembleDebug --no-daemon
+
+          ./gradlew assembleDebug --no-daemon
